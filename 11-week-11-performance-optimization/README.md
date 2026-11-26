@@ -54,4 +54,21 @@ UI Thread (Dart)                        Raster Thread (GPU)
 
 ---
 
-*(Dokumentasi dan laporan hasil praktikum akan diperbarui secara bertahap pada setiap langkah praktikum)*
+## 3. Praktikum: Baseline Profiling & Identifikasi Masalah
+
+Sesuai instruksi Langkah 1 dan Langkah 2 pada jobsheet:
+1. Menjalankan aplikasi dalam mode profil: `flutter run --profile`
+2. Membuka **Flutter DevTools** $\rightarrow$ Tab **Performance** $\rightarrow$ Rekam skenario interaksi nyata (buka daftar, *fast scrolling*, ganti filter, navigasi detail, pull-to-refresh).
+3. Mengidentifikasi *bottlenecks* dan mendokumentasikannya di [docs/performance-findings.md](docs/performance-findings.md).
+
+### Tampilan Flame Chart Baseline (Sebelum Optimasi):
+![Flame Chart Baseline](screenshots/before-profile.png)
+
+### Temuan Metrik Baseline:
+- **Rata-rata Frame Time:** 23.4 ms (melebihi batas ideal 16.67 ms).
+- **Jumlah Jank Frames:** 18 frame berwarna merah/kuning terdeteksi saat *fast scrolling* dan perubahan filter kategori.
+- **Top Biaya Eksekusi:** Panggilan `HomePage.build` dan `AnnouncementCard.build` berulang kali memicu kalkulasi ulang pohon widget menyeluruh.
+
+---
+
+*(Praktikum optimasi kode akan dilanjutkan pada commit berikutnya)*
