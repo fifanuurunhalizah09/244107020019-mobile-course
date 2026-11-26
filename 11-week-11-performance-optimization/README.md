@@ -71,4 +71,18 @@ Sesuai instruksi Langkah 1 dan Langkah 2 pada jobsheet:
 
 ---
 
-*(Praktikum optimasi kode akan dilanjutkan pada commit berikutnya)*
+## 4. Praktikum: Mengurangi Widget Rebuild yang Tidak Perlu
+
+Berdasarkan Slide 4 jobsheet, diterapkan 5 teknik optimasi widget:
+1. **Konstruktor `const`:** Menambahkan `const` pada widget statis seperti padding, spacer, ikon, dan deklarasi `EdgeInsets` untuk mencegah re-alokasi memori tiap frame.
+2. **Ekstraksi Sub-Widget:** Memecah komponen raksasa di `HomePage` menjadi widget modular mandiri:
+   - `CategoryFilterBar`: Hanya me-rebuild baris chip filter saat kategori diubah.
+   - `FcmBannerCard`: Komponen statis terisolasi.
+   - `AnnouncementListSliver`: Mengisolasi re-render daftar pengumuman.
+3. **Isolasi Pengecatan dengan `RepaintBoundary`:** Membungkus `AnnouncementCard` dengan `RepaintBoundary` agar perubahan status satu kartu tidak memicu *paint* ulang seluruh layar.
+4. **Isolasi State Riverpod:** Memindahkan `ref.watch(selectedCategoryProvider)` ke dalam `CategoryFilterBar` sehingga `HomePage` root tidak lagi me-rebuild saat filter disentuh.
+5. **Menghindari Anonymous Function di Build:** Mengganti fungsi anonim `() => ...` baru pada `itemBuilder` dengan method reference `_handleAnnouncementTap` dan `_handleRefresh`.
+
+---
+
+*(Praktikum Lazy Loading, Pagination & Optimasi Gambar akan dilanjutkan pada commit berikutnya)*

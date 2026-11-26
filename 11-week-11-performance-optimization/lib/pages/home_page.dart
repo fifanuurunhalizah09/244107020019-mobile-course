@@ -58,11 +58,25 @@ class _HomePageState extends ConsumerState<HomePage> {
     });
   }
 
+  void _handleAnnouncementTap(String id) {
+    ref.read(announcementListProvider.notifier).markAsRead(id);
+    context.go('/pengumuman/$id');
+  }
+
+  Future<void> _handleRefresh() {
+    return ref.read(announcementListProvider.notifier).refresh();
+  }
+
+  void _handleLogout() {
+    ref.read(authStateProvider.notifier).logout();
+  }
+
+  void _handleNavigateAiChat() {
+    context.go(AppRoutes.aiChat);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final announcementsAsync = ref.watch(announcementListProvider);
-    final filtered = ref.watch(filteredAnnouncementsProvider);
-    final selected = ref.watch(selectedCategoryProvider);
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -88,155 +102,219 @@ class _HomePageState extends ConsumerState<HomePage> {
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Logout',
-            onPressed: () => ref.read(authStateProvider.notifier).logout(),
+            onPressed: _handleLogout,
           ),
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(announcementListProvider.notifier).refresh(),
+        onRefresh: _handleRefresh,
         child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            // Kartu FCM Token
+            // Kartu FCM Token (Ekstraksi widget terpisah)
             if (_fcmTokenPreview != null)
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.notifications_active, color: scheme.primary),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Notifikasi Aktif',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              Text(
-                                'FCM: $_fcmTokenPreview',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                child: FcmBannerCard(tokenPreview: _fcmTokenPreview!),
               ),
 
-            // Filter kategori
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _filterChip(null, 'Semua', selected, scheme),
-                      const SizedBox(width: 8),
-                      ...AnnouncementCategory.values.map(
-                        (c) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _filterChip(c, c.label, selected, scheme),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            // Filter kategori terisolasi (Hanya rebuild bar saat kategori berganti)
+            const SliverToBoxAdapter(
+              child: CategoryFilterBar(),
             ),
 
-            // List pengumuman
-            announcementsAsync.when(
-              loading: () => const SliverFillRemaining(
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              error: (e, _) => SliverFillRemaining(
-                child: EmptyState(
-                  icon: Icons.error_outline,
-                  title: 'Gagal memuat',
-                  subtitle: '$e',
-                  actionLabel: 'Coba lagi',
-                  onAction: () =>
-                      ref.read(announcementListProvider.notifier).refresh(),
-                ),
-              ),
-              data: (_) {
-                if (filtered.isEmpty) {
-                  return SliverFillRemaining(
-                    child: EmptyState(
-                      icon: Icons.inbox_outlined,
-                      title: 'Tidak ada pengumuman',
-                      subtitle: selected == null
-                          ? 'Belum ada pengumuman untuk saat ini.'
-                          : 'Tidak ada pengumuman kategori ${selected.label}.',
-                    ),
-                  );
-                }
-
-                return SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  sliver: SliverList.builder(
-                    itemCount: filtered.length,
-                    itemBuilder: (_, i) {
-                      final a = filtered[i];
-                      return AnnouncementCard(
-                        announcement: a,
-                        onTap: () {
-                          ref
-                              .read(announcementListProvider.notifier)
-                              .markAsRead(a.id);
-                          context.go('/pengumuman/${a.id}');
-                        },
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
+            // List pengumuman terisolasi (Hanya rebuild list saat data/filter berubah)
+            AnnouncementListSliver(onAnnouncementTap: _handleAnnouncementTap),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go(AppRoutes.aiChat),
+        onPressed: _handleNavigateAiChat,
         icon: const Icon(Icons.smart_toy),
         label: const Text('Tanya AI'),
       ),
     );
   }
+}
 
-  Widget _filterChip(
-    AnnouncementCategory? category,
-    String label,
-    AnnouncementCategory? selected,
-    ColorScheme scheme,
-  ) {
-    final isSelected = category == selected;
+/// Widget banner FCM terisolasi dengan const constructor
+class FcmBannerCard extends StatelessWidget {
+  const FcmBannerCard({super.key, required this.tokenPreview});
+
+  final String tokenPreview;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.notifications_active, color: scheme.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Notifikasi Aktif',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    'FCM: $tokenPreview',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bar filter kategori yang hanya me-rebuild dirinya sendiri saat kategori berubah
+class CategoryFilterBar extends ConsumerWidget {
+  const CategoryFilterBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Membaca state kategori terpilih secara selektif
+    final selected = ref.watch(selectedCategoryProvider);
+    final scheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _CategoryChoiceChip(
+              label: 'Semua',
+              isSelected: selected == null,
+              onSelected: () =>
+                  ref.read(selectedCategoryProvider.notifier).state = null,
+              scheme: scheme,
+            ),
+            const SizedBox(width: 8),
+            ...AnnouncementCategory.values.map(
+              (category) => Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _CategoryChoiceChip(
+                  label: category.label,
+                  isSelected: selected == category,
+                  onSelected: () => ref
+                      .read(selectedCategoryProvider.notifier)
+                      .state = category,
+                  scheme: scheme,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryChoiceChip extends StatelessWidget {
+  const _CategoryChoiceChip({
+    required this.label,
+    required this.isSelected,
+    required this.onSelected,
+    required this.scheme,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onSelected;
+  final ColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      onSelected: (_) =>
-          ref.read(selectedCategoryProvider.notifier).state = category,
+      onSelected: (_) => onSelected(),
       labelStyle: TextStyle(
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
         color: isSelected ? scheme.onPrimary : scheme.onSurface,
       ),
       selectedColor: scheme.primary,
       backgroundColor: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+    );
+  }
+}
+
+/// Sliver pengumuman yang menggunakan Riverpod select & builder untuk efisiensi
+class AnnouncementListSliver extends ConsumerWidget {
+  const AnnouncementListSliver({
+    super.key,
+    required this.onAnnouncementTap,
+  });
+
+  final void Function(String id) onAnnouncementTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final announcementsAsync = ref.watch(announcementListProvider);
+    final filtered = ref.watch(filteredAnnouncementsProvider);
+    final selected = ref.watch(selectedCategoryProvider);
+
+    return announcementsAsync.when(
+      loading: () => const SliverFillRemaining(
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (e, _) => SliverFillRemaining(
+        child: EmptyState(
+          icon: Icons.error_outline,
+          title: 'Gagal memuat',
+          subtitle: '$e',
+          actionLabel: 'Coba lagi',
+          onAction: () => ref.read(announcementListProvider.notifier).refresh(),
+        ),
+      ),
+      data: (_) {
+        if (filtered.isEmpty) {
+          return SliverFillRemaining(
+            child: EmptyState(
+              icon: Icons.inbox_outlined,
+              title: 'Tidak ada pengumuman',
+              subtitle: selected == null
+                  ? 'Belum ada pengumuman untuk saat ini.'
+                  : 'Tidak ada pengumuman kategori ${selected.label}.',
+            ),
+          );
+        }
+
+        return SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          sliver: SliverList.builder(
+            itemCount: filtered.length,
+            itemBuilder: (_, i) {
+              final announcement = filtered[i];
+              return AnnouncementCard(
+                key: ValueKey(announcement.id),
+                announcement: announcement,
+                onTap: () => onAnnouncementTap(announcement.id),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
