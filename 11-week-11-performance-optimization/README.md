@@ -85,4 +85,22 @@ Berdasarkan Slide 4 jobsheet, diterapkan 5 teknik optimasi widget:
 
 ---
 
-*(Praktikum Lazy Loading, Pagination & Optimasi Gambar akan dilanjutkan pada commit berikutnya)*
+## 5. Praktikum: Lazy Loading, Pagination, dan Optimasi Gambar
+
+Berdasarkan Slide 5 jobsheet, diterapkan 3 teknik optimasi pemuatan data dan aset:
+1. **Lazy Loading dengan `SliverList.builder`:** Item pengumuman hanya di-render saat masuk ke dalam *viewport*, menghemat konsumsi memori dan proses layout.
+2. **Infinite Scroll Pagination:**
+   - Menghubungkan `ScrollController` dengan event listener `_onScroll()`.
+   - Mengirim sinyal `loadMore()` saat posisi scroll mencapai 200px sebelum batas akhir (`maxScrollExtent - 200`).
+   - Menerapkan pembagian batch data (`fetchPage(page, pageSize: 4)`) pada `AnnouncementRepository` dan `AnnouncementListNotifier`.
+   - Menampilkan indikator loading halus di bagian paling bawah daftar saat data batch berikutnya sedang dimuat.
+3. **Optimasi Gambar dengan `CachedNetworkImage` & `memCache`:**
+   - Menyimpan hasil download gambar di disk lokal secara otomatis menggunakan `CachedNetworkImage`.
+   - Membatasi resolusi decode di Raster Thread melalui `memCacheWidth: 150` dan `memCacheHeight: 150` agar tidak mendecode gambar resolusi penuh yang menguras memori heap.
+   - Menyediakan placeholder adaptif dan fallback error icon yang aman.
+4. **Pencegahan Kebocoran Memori (Memory Leak):**
+   - Memastikan `_scrollController.removeListener(_onScroll)` dan `_scrollController.dispose()` dipanggil pada siklus hidup `dispose()`.
+
+---
+
+*(Praktikum Optimasi Jaringan & Caching Repository akan dilanjutkan pada commit berikutnya)*

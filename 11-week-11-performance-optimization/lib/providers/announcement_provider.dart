@@ -13,23 +13,58 @@ final selectedCategoryProvider = StateProvider<AnnouncementCategory?>(
   (ref) => null,
 );
 
-// List pengumuman (async)
+// List pengumuman (async dengan dukungan paginasi)
 final announcementListProvider =
     AsyncNotifierProvider<AnnouncementListNotifier, List<Announcement>>(
       AnnouncementListNotifier.new,
     );
 
 class AnnouncementListNotifier extends AsyncNotifier<List<Announcement>> {
+  int _page = 1;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
+
+  bool get hasMore => _hasMore;
+  bool get isLoadingMore => _isLoadingMore;
+
   @override
   Future<List<Announcement>> build() async {
-    return ref.watch(announcementRepositoryProvider).fetchAll();
+    _page = 1;
+    _hasMore = true;
+    _isLoadingMore = false;
+    return ref.watch(announcementRepositoryProvider).fetchPage(page: _page, pageSize: 4);
   }
 
   Future<void> refresh() async {
     state = const AsyncLoading();
+    _page = 1;
+    _hasMore = true;
+    _isLoadingMore = false;
     state = await AsyncValue.guard(
-      () => ref.read(announcementRepositoryProvider).fetchAll(),
+      () => ref.read(announcementRepositoryProvider).fetchPage(page: _page, pageSize: 4),
     );
+  }
+
+  Future<void> loadMore() async {
+    if (_isLoadingMore || !_hasMore) return;
+    _isLoadingMore = true;
+
+    try {
+      final nextPage = _page + 1;
+      final newItems = await ref
+          .read(announcementRepositoryProvider)
+          .fetchPage(page: nextPage, pageSize: 4);
+
+      if (newItems.isEmpty) {
+        _hasMore = false;
+      } else {
+        _page = nextPage;
+        final current = state.value ?? [];
+        state = AsyncData([...current, ...newItems]);
+      }
+    } finally {
+      _isLoadingMore = false;
+    }
   }
 
   Future<void> markAsRead(String id) async {

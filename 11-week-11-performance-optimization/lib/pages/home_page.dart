@@ -20,11 +20,29 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   String? _fcmTokenPreview;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _setupFcm());
+  }
+
+  void _onScroll() {
+    // Paginasi: Muat halaman berikutnya saat posisi scroll mendekati 200px sebelum akhir
+    if (_scrollController.hasClients &&
+        _scrollController.position.pixels >=
+            _scrollController.position.maxScrollExtent - 200) {
+      ref.read(announcementListProvider.notifier).loadMore();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
   }
 
   Future<void> _setupFcm() async {
@@ -109,6 +127,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       body: RefreshIndicator(
         onRefresh: _handleRefresh,
         child: CustomScrollView(
+          controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             // Kartu FCM Token (Ekstraksi widget terpisah)
@@ -300,11 +319,27 @@ class AnnouncementListSliver extends ConsumerWidget {
           );
         }
 
+        final notifier = ref.read(announcementListProvider.notifier);
+        final showLoadingMore = notifier.isLoadingMore && notifier.hasMore;
+        final itemCount = filtered.length + (showLoadingMore ? 1 : 0);
+
         return SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           sliver: SliverList.builder(
-            itemCount: filtered.length,
+            itemCount: itemCount,
             itemBuilder: (_, i) {
+              if (i == filtered.length) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                );
+              }
               final announcement = filtered[i];
               return AnnouncementCard(
                 key: ValueKey(announcement.id),
