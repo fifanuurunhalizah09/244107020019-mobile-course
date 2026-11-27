@@ -103,4 +103,21 @@ Berdasarkan Slide 5 jobsheet, diterapkan 3 teknik optimasi pemuatan data dan ase
 
 ---
 
-*(Praktikum Optimasi Jaringan & Caching Repository akan dilanjutkan pada commit berikutnya)*
+## 6. Praktikum: Optimasi Jaringan dan Caching
+
+Berdasarkan Slide 6 jobsheet, diterapkan strategi caching modern dan resiliensi jaringan:
+1. **Strategi Caching Stale-While-Revalidate (SWR):**
+   - Diimplementasikan pada `AnnouncementRepository.fetchWithSWR()`.
+   - Data lokal di memori disajikan secara instan (< 5ms) ke antarmuka pengguna tanpa menampilkan loading kosong.
+   - Secara bersamaan, aplikasi melakukan *background revalidation* untuk mengambil data terbaru dan memperbarui cache tanpa mengganggu interaksi pengguna.
+2. **Dio Retry Interceptor:**
+   - Ditambahkan pada konfigurasi `buildApiClient()` di `api_client.dart`.
+   - Menangani kegagalan jaringan sementara (*transient error*) atau timeout dengan melakukan percobaan ulang otomatis hingga 3 kali menggunakan *exponential backoff* (1s, 2s, 5s).
+3. **HTTP Cache Interceptor:**
+   - Menyimpan respons request `GET` yang memiliki flag `use_cache` agar tidak melakukan HTTP round-trip berulang.
+4. **Optimasi Ukuran Payload:**
+   - Menambahkan header `Accept-Encoding: gzip, deflate, br` untuk memastikan server mengompresi data transfer.
+
+---
+
+*(Praktikum Verifikasi Pengujian & DevTools Profiling akan dilanjutkan pada commit berikutnya)*

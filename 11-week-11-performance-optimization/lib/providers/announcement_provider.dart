@@ -13,7 +13,7 @@ final selectedCategoryProvider = StateProvider<AnnouncementCategory?>(
   (ref) => null,
 );
 
-// List pengumuman (async dengan dukungan paginasi)
+// List pengumuman (async dengan dukungan Stale-While-Revalidate & Paginasi)
 final announcementListProvider =
     AsyncNotifierProvider<AnnouncementListNotifier, List<Announcement>>(
       AnnouncementListNotifier.new,
@@ -32,7 +32,16 @@ class AnnouncementListNotifier extends AsyncNotifier<List<Announcement>> {
     _page = 1;
     _hasMore = true;
     _isLoadingMore = false;
-    return ref.watch(announcementRepositoryProvider).fetchPage(page: _page, pageSize: 4);
+    final repo = ref.watch(announcementRepositoryProvider);
+
+    // Terapkan Stale-While-Revalidate: Tampilkan cache instan lalu update saat fresh data tiba
+    return repo.fetchWithSWR(
+      onFreshData: (fresh) {
+        if (state.hasValue) {
+          state = AsyncData(fresh.take(4).toList());
+        }
+      },
+    ).then((items) => items.take(4).toList());
   }
 
   Future<void> refresh() async {
@@ -40,8 +49,10 @@ class AnnouncementListNotifier extends AsyncNotifier<List<Announcement>> {
     _page = 1;
     _hasMore = true;
     _isLoadingMore = false;
+    final repo = ref.read(announcementRepositoryProvider);
+    repo.clearCache();
     state = await AsyncValue.guard(
-      () => ref.read(announcementRepositoryProvider).fetchPage(page: _page, pageSize: 4),
+      () => repo.fetchPage(page: _page, pageSize: 4),
     );
   }
 

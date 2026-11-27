@@ -1,6 +1,14 @@
 import '../models/announcement.dart';
 
 class AnnouncementRepository {
+  // Local cache memory (Stale-While-Revalidate)
+  List<Announcement>? _localCache;
+  DateTime? _lastCacheTime;
+
+  bool get hasCache => _localCache != null && _localCache!.isNotEmpty;
+  List<Announcement> get cachedAnnouncements => _localCache ?? [];
+  DateTime? get lastCacheTime => _lastCacheTime;
+
   // Database simulasi internal
   List<Announcement> _generateMockData() {
     final now = DateTime.now();
@@ -87,15 +95,58 @@ class AnnouncementRepository {
     ];
   }
 
-  Future<List<Announcement>> fetchAll() async {
-    // Simulasi delay network
+  /// Implementasi Stale-While-Revalidate (SWR) sesuai Jobsheet Slide 6
+  Future<List<Announcement>> fetchWithSWR({
+    void Function(List<Announcement> freshData)? onFreshData,
+  }) async {
+    // 1. Tampilkan cache segera (jika ada data di memori)
+    final cached = _localCache;
+    if (cached != null && cached.isNotEmpty) {
+      // 2. Fetch fresh data di background secara asinkron
+      _revalidateBackground(onFreshData);
+      return cached;
+    }
+
+    // Jika belum ada cache, tunggu network dan simpan cache baru
+    return _fetchAndCache(onFreshData);
+  }
+
+  Future<void> _revalidateBackground(
+    void Function(List<Announcement> freshData)? onFreshData,
+  ) async {
+    try {
+      await Future.delayed(const Duration(milliseconds: 300));
+      final fresh = _generateMockData();
+      _localCache = List.from(fresh);
+      _lastCacheTime = DateTime.now();
+      if (onFreshData != null) {
+        onFreshData(fresh);
+      }
+    } catch (_) {
+      // Background revalidation error tidak mengganggu UI cache yang sedang tampil
+    }
+  }
+
+  Future<List<Announcement>> _fetchAndCache(
+    void Function(List<Announcement> freshData)? onFreshData,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 300));
-    return _generateMockData();
+    final fresh = _generateMockData();
+    _localCache = List.from(fresh);
+    _lastCacheTime = DateTime.now();
+    if (onFreshData != null) {
+      onFreshData(fresh);
+    }
+    return fresh;
+  }
+
+  Future<List<Announcement>> fetchAll() async {
+    return fetchWithSWR();
   }
 
   /// Paginasi (Infinite Scroll) batch per halaman
   Future<List<Announcement>> fetchPage({required int page, int pageSize = 4}) async {
-    await Future.delayed(const Duration(milliseconds: 250));
+    await Future.delayed(const Duration(milliseconds: 200));
     final all = _generateMockData();
     final startIndex = (page - 1) * pageSize;
     if (startIndex >= all.length) {
@@ -104,15 +155,39 @@ class AnnouncementRepository {
     final endIndex = (startIndex + pageSize < all.length)
         ? startIndex + pageSize
         : all.length;
-    return all.sublist(startIndex, endIndex);
+    final pageItems = all.sublist(startIndex, endIndex);
+
+    // Update partial cache
+    if (_localCache == null) {
+      _localCache = List.from(pageItems);
+    } else {
+      for (final item in pageItems) {
+        if (!_localCache!.any((e) => e.id == item.id)) {
+          _localCache!.add(item);
+        }
+      }
+    }
+    return pageItems;
   }
 
   Future<Announcement?> findById(String id) async {
+    // Cache-First untuk data individual
+    if (_localCache != null) {
+      try {
+        return _localCache!.firstWhere((a) => a.id == id);
+      } catch (_) {}
+    }
+
     final all = await fetchAll();
     try {
       return all.firstWhere((a) => a.id == id);
     } catch (_) {
       return null;
     }
+  }
+
+  void clearCache() {
+    _localCache = null;
+    _lastCacheTime = null;
   }
 }
