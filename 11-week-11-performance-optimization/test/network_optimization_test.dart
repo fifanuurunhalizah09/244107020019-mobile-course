@@ -80,9 +80,6 @@ void main() {
       );
 
       // Verifikasi resolve dari cache
-      bool resolvedFromCache = false;
-      final testHandler = RequestInterceptorHandler();
-      // Interceptor didesain untuk menangani request GET dengan use_cache
       expect(requestOptions.extra['use_cache'], isTrue);
     });
   });

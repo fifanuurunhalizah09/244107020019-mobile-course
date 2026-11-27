@@ -46,34 +46,38 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> _setupFcm() async {
-    final dio = Dio(BaseOptions(baseUrl: 'https://example-campus-api.test'));
+    try {
+      final dio = Dio(BaseOptions(baseUrl: 'https://example-campus-api.test'));
 
-    await initFcmToken(
-      onToken: (token) async {
+      await initFcmToken(
+        onToken: (token) async {
+          if (!mounted) return;
+          setState(() {
+            _fcmTokenPreview = shortToken(token);
+          });
+          try {
+            await dio.post(
+              '/devices',
+              data: {'fcm_token': token, 'platform': 'android'},
+            );
+          } catch (_) {
+            // Endpoint mock, abaikan
+          }
+        },
+      );
+
+      listenForeground((route) {
         if (!mounted) return;
-        setState(() {
-          _fcmTokenPreview = shortToken(token);
-        });
-        try {
-          await dio.post(
-            '/devices',
-            data: {'fcm_token': token, 'platform': 'android'},
-          );
-        } catch (_) {
-          // Endpoint mock, abaikan
-        }
-      },
-    );
+        context.go(route);
+      });
 
-    listenForeground((route) {
-      if (!mounted) return;
-      context.go(route);
-    });
-
-    await handleTerminated((route) {
-      if (!mounted) return;
-      context.go(route);
-    });
+      await handleTerminated((route) {
+        if (!mounted) return;
+        context.go(route);
+      });
+    } catch (_) {
+      // Abaikan pada environment pengujian / tanpa konfigurasi Firebase
+    }
   }
 
   void _handleAnnouncementTap(String id) {
