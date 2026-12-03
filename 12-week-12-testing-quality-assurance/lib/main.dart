@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'features/chat_screen.dart';
+import 'features/tasks/presentation/tasks_page.dart';
 import 'messaging/push_service.dart';
 import 'pages/announcement_page.dart';
 import 'pages/debug_fcm_page.dart';
@@ -82,6 +83,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             MainShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(path: AppRoutes.home, builder: (_, __) => const HomePage()),
+          GoRoute(
+            path: AppRoutes.tasks,
+            builder: (_, __) => const TasksPage(),
+          ),
           GoRoute(
             path: AppRoutes.aiChat,
             builder: (_, __) => const ChatScreen(),

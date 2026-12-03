@@ -1,6 +1,7 @@
 class AppRoutes {
   static const login = '/login';
   static const home = '/';
+  static const tasks = '/tasks';
   static const profile = '/profile';
   static const announcement = '/pengumuman/:id';
   static const debugFcm = '/debug-fcm';

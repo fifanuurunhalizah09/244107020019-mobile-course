@@ -8,8 +8,9 @@ class MainShell extends StatelessWidget {
   final String location;
 
   int _index() {
-    if (location.startsWith('/ai-chat')) return 1;
-    if (location.startsWith('/profile')) return 2;
+    if (location.startsWith('/tasks')) return 1;
+    if (location.startsWith('/ai-chat')) return 2;
+    if (location.startsWith('/profile')) return 3;
     return 0;
   }
 
@@ -27,9 +28,12 @@ class MainShell extends StatelessWidget {
               context.go('/');
               break;
             case 1:
-              context.go('/ai-chat');
+              context.go('/tasks');
               break;
             case 2:
+              context.go('/ai-chat');
+              break;
+            case 3:
               context.go('/profile');
               break;
           }
@@ -39,6 +43,12 @@ class MainShell extends StatelessWidget {
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
             label: 'Home',
+          ),
+          NavigationDestination(
+            key: Key('nav-tasks'),
+            icon: Icon(Icons.checklist_outlined),
+            selectedIcon: Icon(Icons.checklist),
+            label: 'Tugas',
           ),
           NavigationDestination(
             icon: Icon(Icons.smart_toy_outlined),

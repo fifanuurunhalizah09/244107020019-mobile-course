@@ -62,4 +62,18 @@ Sesuai bagian **4. Menguji kode asinkron dan dependensi** dan **7.3 Uji dependen
 
 ---
 
-*(Tahap praktikum berikutnya akan dilanjutkan pada commit selanjutnya.)*
+## 5. Praktikum 3: Fitur UI Tugas & Pengujian Widget (`TasksPage`)
+
+Sesuai bagian **5. Pengujian widget** dan **7.4 Uji UI**:
+- Dibangun halaman interaktif `TasksPage` di [lib/features/tasks/presentation/tasks_page.dart](lib/features/tasks/presentation/tasks_page.dart) dengan state Riverpod di [lib/features/tasks/presentation/tasks_provider.dart](lib/features/tasks/presentation/tasks_provider.dart), serta diintegrasikan ke rute `/tasks` pada [lib/routes.dart](lib/routes.dart), [lib/pages/main_shell.dart](lib/pages/main_shell.dart), dan [lib/main.dart](lib/main.dart).
+- Kontrol penting diberi `Key` eksplisit (`task-title-field`, `save-task-button`, `tasks-loading`, `tasks-empty`, `tasks-error`, `tasks-retry-button`) untuk keandalan pencarian widget.
+- Pengujian widget pada [test/tasks_page_test.dart](test/tasks_page_test.dart) menguji seluruh kondisi penting tanpa jeda tetap `Future.delayed`:
+  1. Indikator loading menggunakan `Completer` hingga data selesai dimuat;
+  2. Tampilan *empty state* saat daftar tugas masih kosong;
+  3. Penolakan masukan tidak valid (judul kosong dan judul < 3 karakter) beserta pesan validasinya;
+  4. Penambahan tugas baru (`enterText` + `tap` + `pumpAndSettle`) hingga item muncul di daftar;
+  5. Tampilan *error state* saat repository melempar exception serta pemulihan melalui tombol `Coba lagi`.
+
+---
+
+*(Tahap praktikum pengujian integrasi, regresi, dan evaluasi cakupan kode akan dilanjutkan pada commit final.)*
