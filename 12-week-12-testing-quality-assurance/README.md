@@ -49,4 +49,17 @@ Sesuai bagian **3. Pengujian unit dan kasus tepi** dan **7.2 Uji logika**:
 
 ---
 
+## 4. Praktikum 2: Pengujian Kode Asinkron & Dependensi (`FakeTaskRepository`)
+
+Sesuai bagian **4. Menguji kode asinkron dan dependensi** dan **7.3 Uji dependensi**:
+- Kontrak sumber data dipisahkan ke `abstract interface class TaskRepository` pada [lib/features/tasks/domain/task_repository.dart](lib/features/tasks/domain/task_repository.dart).
+- Logika layanan `TaskService` di [lib/features/tasks/data/task_service.dart](lib/features/tasks/data/task_service.dart) hanya bergantung pada kontrak `TaskRepository` (bukan implementasi konkret atau HTTP langsung).
+- Implementasi aplikasi nyata menggunakan [lib/features/tasks/data/in_memory_task_repository.dart](lib/features/tasks/data/in_memory_task_repository.dart), sedangkan pengujian unit di [test/task_service_test.dart](test/task_service_test.dart) menggunakan `FakeTaskRepository` untuk menguji:
+  - Pengambilan data sukses (`loadTasks`);
+  - Penerusan kegagalan (`Exception`) sehingga error tidak berubah diam-diam menjadi daftar kosong;
+  - Pembersihan whitespace (`trim()`) saat `createTask` sukses serta pencegahan pemanggilan repository saat input tidak valid;
+  - Perubahan status selesai pada `toggleTask`.
+
+---
+
 *(Tahap praktikum berikutnya akan dilanjutkan pada commit selanjutnya.)*
