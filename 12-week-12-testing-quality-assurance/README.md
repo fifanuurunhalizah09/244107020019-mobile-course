@@ -38,4 +38,15 @@ Sesuai langkah 1 pada Praktikum Jobsheet Minggu 12, ditetapkan skenario perilaku
 
 ---
 
-*(Setiap tahap praktikum pengujian unit, fake repository, widget test, integration test, serta evaluasi cakupan kode akan ditambahkan bertahap pada commit berikutnya.)*
+## 3. Praktikum 1: Pengujian Unit dan Kasus Tepi (*Edge Cases*)
+
+Sesuai bagian **3. Pengujian unit dan kasus tepi** dan **7.2 Uji logika**:
+- Dibuat modul validasi domain murni di [lib/features/tasks/domain/task_validator.dart](lib/features/tasks/domain/task_validator.dart) (`isValidTaskTitle` dan `validateTaskTitle`) serta entitas `TaskItem` di [lib/features/tasks/domain/task_item.dart](lib/features/tasks/domain/task_item.dart).
+- Pengujian unit ditulis pada [test/is_valid_task_title_test.dart](test/is_valid_task_title_test.dart) menggunakan `group(...)` dan pola **Arrange-Act-Assert (AAA)** untuk menguji:
+  - Input teks valid dan teks dengan spasi di awal/akhir;
+  - Input kosong (`""`), spasi saja (`"   "`), serta tab/newline;
+  - Kasus tepi batas panjang minimum (`2` vs `3` karakter) dan maksimum (`100` vs `101` karakter).
+
+---
+
+*(Tahap praktikum berikutnya akan dilanjutkan pada commit selanjutnya.)*
