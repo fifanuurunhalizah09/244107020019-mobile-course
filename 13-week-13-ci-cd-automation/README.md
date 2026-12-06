@@ -37,4 +37,18 @@ Pada praktikum Minggu 13 ini, mahasiswa menyiapkan **pipeline CI/CD (*Continuous
 
 ---
 
-*(Tahap praktikum pembuatan workflow CI, pemeriksaan lokal, build APK/AAB, versioning, dan evaluasi pipeline akan ditambahkan bertahap pada commit berikutnya.)*
+## 3. Praktikum 1: Membuat Workflow CI Flutter & Pemeriksaan Lokal
+
+Sesuai bagian **3. Membuat workflow CI Flutter**:
+- Menambahkan berkas *workflow* pada [13-week-13-ci-cd-automation/.github/workflows/flutter-ci.yml](.github/workflows/flutter-ci.yml) serta di root repository (`/.github/workflows/flutter-ci.yml` dengan `working-directory: 13-week-13-ci-cd-automation`) agar *pipeline* otomatis terpicu di GitHub Actions saat `push` maupun `pull_request` ke branch `main`.
+- *Workflow* `Flutter CI` memiliki *job* `test-and-build` di runner `ubuntu-latest` dengan langkah:
+  1. `actions/checkout@v4` dan `subosito/flutter-action@v2` (`channel: stable`);
+  2. `flutter pub get`;
+  3. `dart format --output=none --set-exit-if-changed .`;
+  4. `flutter analyze --fatal-infos`;
+  5. `flutter test --coverage`.
+- **Pemeriksaan Lokal Awal:** Saat menjalankan `dart format --output=none --set-exit-if-changed .` secara lokal sebelum *push*, ditemukan **14 file Dart** dari total 46 file yang belum sesuai standar format Dart, sedangkan `flutter analyze --fatal-infos` lulus (`No issues found!`) dan `flutter test --coverage` lulus (`32/32 passed`).
+
+---
+
+*(Tahap perbaikan format kode, penambahan langkah build APK/AAB, versioning, dan evaluasi pipeline akan dilanjutkan pada commit berikutnya.)*
