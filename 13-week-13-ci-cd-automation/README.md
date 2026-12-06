@@ -53,4 +53,18 @@ Sesuai bagian **3. Membuat workflow CI Flutter**:
 
 ---
 
-*(Tahap perbaikan format kode, penambahan langkah build APK/AAB, versioning, dan evaluasi pipeline akan dilanjutkan pada commit berikutnya.)*
+## 4. Praktikum 2: Membangun dan Menyimpan Artefak APK/AAB
+
+Sesuai bagian **4. Membangun dan menyimpan APK/AAB**:
+- Menambahkan langkah *build* setelah seluruh pemeriksaan dan test lulus pada *job* `test-and-build`:
+  1. `flutter build apk --release` $\rightarrow$ menghasilkan `build/app/outputs/flutter-apk/app-release.apk` (untuk instalasi dan uji internal);
+  2. `flutter build appbundle --release` $\rightarrow$ menghasilkan `build/app/outputs/bundle/release/app-release.aab` (untuk distribusi Google Play);
+  3. `actions/upload-artifact@v4` dengan `name: android-builds`, `if-no-files-found: error`, dan `retention-days: 7`.
+- **Verifikasi Build Lokal:**
+  - `flutter build apk --release` $\rightarrow$ `√ Built build\app\outputs\flutter-apk\app-release.apk (52.7MB)`
+  - `flutter build appbundle --release` $\rightarrow$ `√ Built build\app\outputs\bundle\release\app-release.aab (51.7MB)`
+- **Catatan Keamanan Signing:** Konfigurasi `buildTypes.release` pada [android/app/build.gradle.kts](android/app/build.gradle.kts) saat ini masih memakai `signingConfigs.getByName("debug")` untuk uji *build* CI internal. *Workflow* ini belum mengunggah ke Play Store dan belum memakai *release keystore* produksi.
+
+---
+
+*(Tahap pengaturan semantic versioning, secrets, evaluasi pipeline, dan refleksi akan dilanjutkan pada commit berikutnya.)*
