@@ -4,22 +4,22 @@ import '../domain/task_repository.dart';
 /// Implementasi penyimpanan tugas di memori untuk menjalankan aplikasi secara lokal.
 class InMemoryTaskRepository implements TaskRepository {
   InMemoryTaskRepository({List<TaskItem>? initialTasks})
-      : _tasks = List<TaskItem>.from(
-          initialTasks ??
-              [
-                TaskItem(
-                  id: 'task-1',
-                  title: 'Review materi Clean Architecture',
-                  createdAt: DateTime(2026, 12, 1, 9, 0),
-                ),
-                TaskItem(
-                  id: 'task-2',
-                  title: 'Kumpulkan tugas Praktikum Minggu 12',
-                  isCompleted: true,
-                  createdAt: DateTime(2026, 12, 2, 14, 30),
-                ),
-              ],
-        );
+    : _tasks = List<TaskItem>.from(
+        initialTasks ??
+            [
+              TaskItem(
+                id: 'task-1',
+                title: 'Review materi Clean Architecture',
+                createdAt: DateTime(2026, 12, 1, 9, 0),
+              ),
+              TaskItem(
+                id: 'task-2',
+                title: 'Kumpulkan tugas Praktikum Minggu 12',
+                isCompleted: true,
+                createdAt: DateTime(2026, 12, 2, 14, 30),
+              ),
+            ],
+      );
 
   final List<TaskItem> _tasks;
   int _counter = 100;
@@ -47,7 +47,9 @@ class InMemoryTaskRepository implements TaskRepository {
     if (index == -1) {
       throw StateError('Tugas dengan id $id tidak ditemukan');
     }
-    final updated = _tasks[index].copyWith(isCompleted: !_tasks[index].isCompleted);
+    final updated = _tasks[index].copyWith(
+      isCompleted: !_tasks[index].isCompleted,
+    );
     _tasks[index] = updated;
     return updated;
   }

@@ -43,7 +43,9 @@ class AnnouncementCard extends StatelessWidget {
                       placeholder: (context, url) => Container(
                         width: 48,
                         height: 48,
-                        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                        color: scheme.surfaceContainerHighest.withValues(
+                          alpha: 0.5,
+                        ),
                         child: const Center(
                           child: SizedBox(
                             width: 14,

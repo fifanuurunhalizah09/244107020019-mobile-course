@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 
 import 'auth_repository.dart';
@@ -21,15 +22,21 @@ class RetryInterceptor extends Interceptor {
   final List<Duration> retryDelays;
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final extra = err.requestOptions.extra;
     final retryCount = (extra['retry_count'] as int?) ?? 0;
 
     // Hanya retry untuk error koneksi, timeout, atau 5xx server error
-    final isRetryable = err.type == DioExceptionType.connectionTimeout ||
+    final isRetryable =
+        err.type == DioExceptionType.connectionTimeout ||
         err.type == DioExceptionType.receiveTimeout ||
         err.type == DioExceptionType.connectionError ||
-        (err.response != null && err.response!.statusCode != null && err.response!.statusCode! >= 500);
+        (err.response != null &&
+            err.response!.statusCode != null &&
+            err.response!.statusCode! >= 500);
 
     if (isRetryable && retryCount < maxRetries) {
       final nextCount = retryCount + 1;
@@ -62,7 +69,8 @@ class CacheInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    if (options.method.toUpperCase() == 'GET' && options.extra['use_cache'] == true) {
+    if (options.method.toUpperCase() == 'GET' &&
+        options.extra['use_cache'] == true) {
       final cached = _cache[options.uri.toString()];
       if (cached != null) {
         return handler.resolve(cached);

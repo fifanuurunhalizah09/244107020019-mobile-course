@@ -65,9 +65,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daftar Tugas'),
-      ),
+      appBar: AppBar(title: const Text('Daftar Tugas')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -112,19 +110,13 @@ class _TasksPageState extends ConsumerState<TasksPage> {
             Expanded(
               child: tasksAsync.when(
                 loading: () => const Center(
-                  child: CircularProgressIndicator(
-                    key: Key('tasks-loading'),
-                  ),
+                  child: CircularProgressIndicator(key: Key('tasks-loading')),
                 ),
                 error: (error, _) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: 48,
-                        color: scheme.error,
-                      ),
+                      Icon(Icons.error_outline, size: 48, color: scheme.error),
                       const SizedBox(height: 12),
                       Text(
                         'Terjadi kesalahan: $error',
@@ -174,10 +166,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
 }
 
 class _TaskTile extends StatelessWidget {
-  const _TaskTile({
-    required this.task,
-    required this.onToggle,
-  });
+  const _TaskTile({required this.task, required this.onToggle});
 
   final TaskItem task;
   final VoidCallback onToggle;

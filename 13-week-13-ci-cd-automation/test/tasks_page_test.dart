@@ -52,19 +52,16 @@ class _WidgetFakeTaskRepository implements TaskRepository {
 
 Widget _buildTestableTasksPage(TaskRepository repository) {
   return ProviderScope(
-    overrides: [
-      taskRepositoryProvider.overrideWithValue(repository),
-    ],
-    child: MaterialApp(
-      theme: AppTheme.light(),
-      home: const TasksPage(),
-    ),
+    overrides: [taskRepositoryProvider.overrideWithValue(repository)],
+    child: MaterialApp(theme: AppTheme.light(), home: const TasksPage()),
   );
 }
 
 void main() {
   group('TasksPage Widget Test', () {
-    testWidgets('menampilkan indikator loading lalu daftar tugas', (tester) async {
+    testWidgets('menampilkan indikator loading lalu daftar tugas', (
+      tester,
+    ) async {
       // Arrange: gunakan Completer agar loading dapat diuji tanpa Future.delayed
       final completer = Completer<List<TaskItem>>();
       final repo = _WidgetFakeTaskRepository(pendingLoad: completer);
@@ -91,7 +88,9 @@ void main() {
       expect(find.text('Siapkan presentasi'), findsOneWidget);
     });
 
-    testWidgets('menampilkan empty state saat daftar tugas kosong', (tester) async {
+    testWidgets('menampilkan empty state saat daftar tugas kosong', (
+      tester,
+    ) async {
       final repo = _WidgetFakeTaskRepository(initialTasks: const []);
 
       await tester.pumpWidget(_buildTestableTasksPage(repo));
@@ -104,30 +103,33 @@ void main() {
       );
     });
 
-    testWidgets('menampilkan pesan validasi saat input kosong atau terlalu pendek',
-        (tester) async {
-      final repo = _WidgetFakeTaskRepository(initialTasks: const []);
+    testWidgets(
+      'menampilkan pesan validasi saat input kosong atau terlalu pendek',
+      (tester) async {
+        final repo = _WidgetFakeTaskRepository(initialTasks: const []);
 
-      await tester.pumpWidget(_buildTestableTasksPage(repo));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_buildTestableTasksPage(repo));
+        await tester.pumpAndSettle();
 
-      // Ketuk simpan saat input masih kosong
-      await tester.tap(find.byKey(const Key('save-task-button')));
-      await tester.pumpAndSettle();
+        // Ketuk simpan saat input masih kosong
+        await tester.tap(find.byKey(const Key('save-task-button')));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Judul tugas tidak boleh kosong'), findsOneWidget);
-      expect(find.byKey(const Key('tasks-empty')), findsOneWidget);
+        expect(find.text('Judul tugas tidak boleh kosong'), findsOneWidget);
+        expect(find.byKey(const Key('tasks-empty')), findsOneWidget);
 
-      // Kasus regresi: input hanya spasi atau kurang dari 3 huruf
-      await tester.enterText(find.byKey(const Key('task-title-field')), 'ab');
-      await tester.tap(find.byKey(const Key('save-task-button')));
-      await tester.pumpAndSettle();
+        // Kasus regresi: input hanya spasi atau kurang dari 3 huruf
+        await tester.enterText(find.byKey(const Key('task-title-field')), 'ab');
+        await tester.tap(find.byKey(const Key('save-task-button')));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Judul tugas minimal 3 karakter'), findsOneWidget);
-    });
+        expect(find.text('Judul tugas minimal 3 karakter'), findsOneWidget);
+      },
+    );
 
-    testWidgets('menambahkan tugas baru dan menampilkannya di daftar',
-        (tester) async {
+    testWidgets('menambahkan tugas baru dan menampilkannya di daftar', (
+      tester,
+    ) async {
       final repo = _WidgetFakeTaskRepository(initialTasks: const []);
 
       await tester.pumpWidget(_buildTestableTasksPage(repo));
@@ -146,59 +148,65 @@ void main() {
       expect(find.byKey(const Key('tasks-empty')), findsNothing);
     });
 
-    testWidgets('menampilkan error state dan dapat mencoba ulang saat gagal muat',
-        (tester) async {
-      final repo = _WidgetFakeTaskRepository(
-        initialTasks: [
-          TaskItem(
-            id: '1',
-            title: 'Tugas pulih',
-            createdAt: DateTime(2026, 12, 3),
-          ),
-        ],
-        error: Exception('Server gagal diakses'),
-      );
+    testWidgets(
+      'menampilkan error state dan dapat mencoba ulang saat gagal muat',
+      (tester) async {
+        final repo = _WidgetFakeTaskRepository(
+          initialTasks: [
+            TaskItem(
+              id: '1',
+              title: 'Tugas pulih',
+              createdAt: DateTime(2026, 12, 3),
+            ),
+          ],
+          error: Exception('Server gagal diakses'),
+        );
 
-      await tester.pumpWidget(_buildTestableTasksPage(repo));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_buildTestableTasksPage(repo));
+        await tester.pumpAndSettle();
 
-      // Assert error state tampil
-      expect(find.byKey(const Key('tasks-error')), findsOneWidget);
-      expect(find.byKey(const Key('tasks-retry-button')), findsOneWidget);
+        // Assert error state tampil
+        expect(find.byKey(const Key('tasks-error')), findsOneWidget);
+        expect(find.byKey(const Key('tasks-retry-button')), findsOneWidget);
 
-      // Pulihkan error lalu tekan Coba lagi
-      repo.error = null;
-      await tester.tap(find.byKey(const Key('tasks-retry-button')));
-      await tester.pumpAndSettle();
+        // Pulihkan error lalu tekan Coba lagi
+        repo.error = null;
+        await tester.tap(find.byKey(const Key('tasks-retry-button')));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Tugas pulih'), findsOneWidget);
-    });
+        expect(find.text('Tugas pulih'), findsOneWidget);
+      },
+    );
 
-    testWidgets('menandai tugas sebagai selesai saat CheckboxListTile ditekan',
-        (tester) async {
-      final repo = _WidgetFakeTaskRepository(
-        initialTasks: [
-          TaskItem(
-            id: '1',
-            title: 'Uji widget checkbox',
-            createdAt: DateTime(2026, 12, 3),
-          ),
-        ],
-      );
+    testWidgets(
+      'menandai tugas sebagai selesai saat CheckboxListTile ditekan',
+      (tester) async {
+        final repo = _WidgetFakeTaskRepository(
+          initialTasks: [
+            TaskItem(
+              id: '1',
+              title: 'Uji widget checkbox',
+              createdAt: DateTime(2026, 12, 3),
+            ),
+          ],
+        );
 
-      await tester.pumpWidget(_buildTestableTasksPage(repo));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_buildTestableTasksPage(repo));
+        await tester.pumpAndSettle();
 
-      final checkboxBefore =
-          tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
-      expect(checkboxBefore.value, isFalse);
+        final checkboxBefore = tester.widget<CheckboxListTile>(
+          find.byType(CheckboxListTile),
+        );
+        expect(checkboxBefore.value, isFalse);
 
-      await tester.tap(find.byType(CheckboxListTile));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(CheckboxListTile));
+        await tester.pumpAndSettle();
 
-      final checkboxAfter =
-          tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
-      expect(checkboxAfter.value, isTrue);
-    });
+        final checkboxAfter = tester.widget<CheckboxListTile>(
+          find.byType(CheckboxListTile),
+        );
+        expect(checkboxAfter.value, isTrue);
+      },
+    );
   });
 }

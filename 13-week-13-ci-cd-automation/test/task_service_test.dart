@@ -5,10 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Implementasi fake terkendali untuk menguji sukses, kosong, maupun error tanpa jaringan.
 class FakeTaskRepository implements TaskRepository {
-  FakeTaskRepository({
-    List<TaskItem> initialTasks = const [],
-    this.error,
-  }) : _tasks = List<TaskItem>.from(initialTasks);
+  FakeTaskRepository({List<TaskItem> initialTasks = const [], this.error})
+    : _tasks = List<TaskItem>.from(initialTasks);
 
   final List<TaskItem> _tasks;
   final Exception? error;
@@ -65,47 +63,47 @@ void main() {
       expect(tasks.first.title, 'Baca materi');
     });
 
-    test('meneruskan exception saat repository gagal (tidak berubah menjadi list kosong)',
-        () async {
+    test('meneruskan exception saat repository gagal (tidak berubah menjadi list kosong)', () async {
       // Arrange
       final service = TaskService(
         FakeTaskRepository(error: Exception('Koneksi server terputus')),
       );
 
       // Act & Assert
-      await expectLater(
-        service.loadTasks(),
-        throwsA(isA<Exception>()),
-      );
+      await expectLater(service.loadTasks(), throwsA(isA<Exception>()));
     });
 
-    test('createTask memangkas spasi tepi sebelum menyimpan ke repository',
-        () async {
-      // Arrange
-      final fakeRepo = FakeTaskRepository();
-      final service = TaskService(fakeRepo);
+    test(
+      'createTask memangkas spasi tepi sebelum menyimpan ke repository',
+      () async {
+        // Arrange
+        final fakeRepo = FakeTaskRepository();
+        final service = TaskService(fakeRepo);
 
-      // Act
-      final created = await service.createTask('  Kerjakan Unit Test  ');
+        // Act
+        final created = await service.createTask('  Kerjakan Unit Test  ');
 
-      // Assert
-      expect(created.title, 'Kerjakan Unit Test');
-      expect(fakeRepo.addCallCount, 1);
-    });
+        // Assert
+        expect(created.title, 'Kerjakan Unit Test');
+        expect(fakeRepo.addCallCount, 1);
+      },
+    );
 
-    test('createTask menolak judul tidak valid tanpa memanggil repository',
-        () async {
-      // Arrange
-      final fakeRepo = FakeTaskRepository();
-      final service = TaskService(fakeRepo);
+    test(
+      'createTask menolak judul tidak valid tanpa memanggil repository',
+      () async {
+        // Arrange
+        final fakeRepo = FakeTaskRepository();
+        final service = TaskService(fakeRepo);
 
-      // Act & Assert
-      await expectLater(
-        () => service.createTask('   '),
-        throwsA(isA<FormatException>()),
-      );
-      expect(fakeRepo.addCallCount, 0);
-    });
+        // Act & Assert
+        await expectLater(
+          () => service.createTask('   '),
+          throwsA(isA<FormatException>()),
+        );
+        expect(fakeRepo.addCallCount, 0);
+      },
+    );
 
     test('toggleTask mengubah status selesai tugas', () async {
       // Arrange

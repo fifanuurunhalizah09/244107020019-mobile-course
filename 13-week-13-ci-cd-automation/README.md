@@ -47,7 +47,9 @@ Sesuai bagian **3. Membuat workflow CI Flutter**:
   3. `dart format --output=none --set-exit-if-changed .`;
   4. `flutter analyze --fatal-infos`;
   5. `flutter test --coverage`.
-- **Pemeriksaan Lokal Awal:** Saat menjalankan `dart format --output=none --set-exit-if-changed .` secara lokal sebelum *push*, ditemukan **14 file Dart** dari total 46 file yang belum sesuai standar format Dart, sedangkan `flutter analyze --fatal-infos` lulus (`No issues found!`) dan `flutter test --coverage` lulus (`32/32 passed`).
+- **Pemeriksaan Lokal:**
+  - Saat menjalankan `dart format --output=none --set-exit-if-changed .` pertama kali sebelum *push*, ditemukan **14 file Dart** dari 46 file yang belum mengikuti aturan format Dart.
+  - Setelah menjalankan `dart format .` dan meninjau perubahannya, pemeriksaan ulang `dart format --output=none --set-exit-if-changed .` lulus bersih (`46 files, 0 changed`), `flutter analyze --fatal-infos` lulus (`No issues found!`), dan `flutter test --coverage` lulus (`32/32 passed`).
 
 ---
 

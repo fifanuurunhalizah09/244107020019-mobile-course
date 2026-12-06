@@ -83,10 +83,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             MainShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(path: AppRoutes.home, builder: (_, __) => const HomePage()),
-          GoRoute(
-            path: AppRoutes.tasks,
-            builder: (_, __) => const TasksPage(),
-          ),
+          GoRoute(path: AppRoutes.tasks, builder: (_, __) => const TasksPage()),
           GoRoute(
             path: AppRoutes.aiChat,
             builder: (_, __) => const ChatScreen(),

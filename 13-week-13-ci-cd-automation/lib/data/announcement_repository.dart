@@ -78,16 +78,14 @@ class AnnouncementRepository {
       Announcement(
         id: '7',
         title: 'Pendaftaran Beasiswa Unggulan Kampus',
-        body:
-            'Program beasiswa unggulan semester depan telah dibuka bagi mahasiswa aktif dengan IPK minimal 3.50. Segera submit berkas melalui portal beasiswa.',
+        body: 'Program beasiswa unggulan semester depan telah dibuka bagi mahasiswa aktif dengan IPK minimal 3.50. Segera submit berkas melalui portal beasiswa.',
         category: AnnouncementCategory.akademik,
         publishedAt: now.subtract(const Duration(days: 5)),
       ),
       Announcement(
         id: '8',
         title: 'Kompetisi Hackathon Mobile App 2026',
-        body:
-            'Ajang bergengsi pembuatan aplikasi mobile kreatif dengan hadiah puluhan juta rupiah. Pendaftaran tim maksimal 3 orang.',
+        body: 'Ajang bergengsi pembuatan aplikasi mobile kreatif dengan hadiah puluhan juta rupiah. Pendaftaran tim maksimal 3 orang.',
         category: AnnouncementCategory.event,
         publishedAt: now.subtract(const Duration(days: 6)),
         imageUrl: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=300',
@@ -145,7 +143,10 @@ class AnnouncementRepository {
   }
 
   /// Paginasi (Infinite Scroll) batch per halaman
-  Future<List<Announcement>> fetchPage({required int page, int pageSize = 4}) async {
+  Future<List<Announcement>> fetchPage({
+    required int page,
+    int pageSize = 4,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 200));
     final all = _generateMockData();
     final startIndex = (page - 1) * pageSize;

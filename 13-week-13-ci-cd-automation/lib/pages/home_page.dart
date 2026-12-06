@@ -141,9 +141,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
 
             // Filter kategori terisolasi (Hanya rebuild bar saat kategori berganti)
-            const SliverToBoxAdapter(
-              child: CategoryFilterBar(),
-            ),
+            const SliverToBoxAdapter(child: CategoryFilterBar()),
 
             // List pengumuman terisolasi (Hanya rebuild list saat data/filter berubah)
             AnnouncementListSliver(onAnnouncementTap: _handleAnnouncementTap),
@@ -239,9 +237,9 @@ class CategoryFilterBar extends ConsumerWidget {
                 child: _CategoryChoiceChip(
                   label: category.label,
                   isSelected: selected == category,
-                  onSelected: () => ref
-                      .read(selectedCategoryProvider.notifier)
-                      .state = category,
+                  onSelected: () =>
+                      ref.read(selectedCategoryProvider.notifier).state =
+                          category,
                   scheme: scheme,
                 ),
               ),
@@ -284,10 +282,7 @@ class _CategoryChoiceChip extends StatelessWidget {
 
 /// Sliver pengumuman yang menggunakan Riverpod select & builder untuk efisiensi
 class AnnouncementListSliver extends ConsumerWidget {
-  const AnnouncementListSliver({
-    super.key,
-    required this.onAnnouncementTap,
-  });
+  const AnnouncementListSliver({super.key, required this.onAnnouncementTap});
 
   final void Function(String id) onAnnouncementTap;
 

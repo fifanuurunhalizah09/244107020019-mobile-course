@@ -14,16 +14,19 @@ void main() {
       expect(result, isTrue);
     });
 
-    test('menerima judul dengan spasi di tepi jika isi tetap memenuhi batas', () {
-      // Arrange
-      const input = '  Baca materi  ';
+    test(
+      'menerima judul dengan spasi di tepi jika isi tetap memenuhi batas',
+      () {
+        // Arrange
+        const input = '  Baca materi  ';
 
-      // Act
-      final result = isValidTaskTitle(input);
+        // Act
+        final result = isValidTaskTitle(input);
 
-      // Assert
-      expect(result, isTrue);
-    });
+        // Assert
+        expect(result, isTrue);
+      },
+    );
 
     test('menolak teks kosong atau hanya spasi', () {
       expect(isValidTaskTitle(''), isFalse);

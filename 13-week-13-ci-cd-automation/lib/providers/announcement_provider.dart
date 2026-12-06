@@ -35,13 +35,15 @@ class AnnouncementListNotifier extends AsyncNotifier<List<Announcement>> {
     final repo = ref.watch(announcementRepositoryProvider);
 
     // Terapkan Stale-While-Revalidate: Tampilkan cache instan lalu update saat fresh data tiba
-    return repo.fetchWithSWR(
-      onFreshData: (fresh) {
-        if (state.hasValue) {
-          state = AsyncData(fresh.take(4).toList());
-        }
-      },
-    ).then((items) => items.take(4).toList());
+    return repo
+        .fetchWithSWR(
+          onFreshData: (fresh) {
+            if (state.hasValue) {
+              state = AsyncData(fresh.take(4).toList());
+            }
+          },
+        )
+        .then((items) => items.take(4).toList());
   }
 
   Future<void> refresh() async {

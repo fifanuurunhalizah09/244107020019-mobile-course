@@ -5,18 +5,15 @@ import 'package:campus_notify/pages/home_page.dart';
 import 'package:campus_notify/widgets/announcement_card.dart';
 
 void main() {
-  testWidgets('HomePage Performance & Widget Rebuild Isolation Test',
-      (tester) async {
+  testWidgets('HomePage Performance & Widget Rebuild Isolation Test', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
 
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
-          home: HomePage(),
-        ),
-      ),
+      const ProviderScope(child: MaterialApp(home: HomePage())),
     );
 
     // Initial pump
