@@ -144,27 +144,15 @@ $ flutter test --coverage
 ## 8. Refleksi Pembelajaran
 
 ### 1. Bug apa yang paling mungkin terlewat tanpa pengujian yang Anda tulis?
-> **Jawaban:**  
-> Pertama, **bug layout constraint `BoxConstraints forces an infinite width`** pada `FilledButton` di dalam `Row` saat aplikasi menggunakan tema global `AppTheme.light()`. Bug ini tidak muncul jika hanya dilihat sepintas tanpa tema atau saat halaman lain dibuka. Kedua, **bug penerusan kegagalan asinkron dan input kasus tepi**, seperti `createTask` yang menerima judul hanya spasi (`"   "`) atau kurang dari 3 karakter, serta risiko error jaringan pada repository berubah diam-diam menjadi daftar kosong (`[]`) yang mengecoh pengguna.
+**Jawaban:**  
+Pertama, **bug layout constraint `BoxConstraints forces an infinite width`** pada `FilledButton` di dalam `Row` saat aplikasi menggunakan tema global `AppTheme.light()`. Bug ini tidak muncul jika hanya dilihat sepintas tanpa tema atau saat halaman lain dibuka. Kedua, **bug penerusan kegagalan asinkron dan input kasus tepi**, seperti `createTask` yang menerima judul hanya spasi (`"   "`) atau kurang dari 3 karakter, serta risiko error jaringan pada repository berubah diam-diam menjadi daftar kosong (`[]`) yang mengecoh pengguna.
 
 ### 2. Bagian mana yang perlu fake, dan bagaimana fake itu membuat pengujian lebih konsisten?
-> **Jawaban:**  
-> Bagian yang perlu diganti dengan *fake* adalah **lapisan sumber data / repository (`TaskRepository` digantikan dengan `FakeTaskRepository`)** serta klien jaringan eksternal (`http.Client` / Firebase pada pengujian terdahulu). Dengan `FakeTaskRepository`, pengujian tidak bergantung pada koneksi internet, kondisi server, atau data bersama yang berubah-ubah, serta memungkinkan kita mensimulasikan skenario sukses, data kosong, loading tertunda (`Completer`), hingga kegagalan (`Exception`) secara deterministik dan cepat.
+**Jawaban:**  
+Bagian yang perlu diganti dengan *fake* adalah **lapisan sumber data / repository (`TaskRepository` digantikan dengan `FakeTaskRepository`)** serta klien jaringan eksternal (`http.Client` / Firebase pada pengujian terdahulu). Dengan `FakeTaskRepository`, pengujian tidak bergantung pada koneksi internet, kondisi server, atau data bersama yang berubah-ubah, serta memungkinkan kita mensimulasikan skenario sukses, data kosong, loading tertunda (`Completer`), hingga kegagalan (`Exception`) secara deterministik dan cepat.
 
 ### 3. Apa perbedaan nilai yang diberikan pengujian widget dan pengujian integrasi pada fitur Anda?
-> **Jawaban:**  
-> **Pengujian widget** (`tasks_page_test.dart`) memverifikasi satu halaman (`TasksPage`) secara terisolasi, sangat cepat, dan mudah menyuntikkan berbagai skenario ekstrem (seperti loading tertunda, daftar kosong, error + retry, dan validasi) melalui override `FakeTaskRepository`. Sementara itu, **pengujian integrasi** (`integration_test/app_test.dart`) menjalankan `app.main()` secara utuh termasuk `GoRouter`, alur login, `MainShell`, `InMemoryTaskRepository`, dan tema aplikasi nyata (`AppTheme.light()`). Pengujian integrasi membuktikan bahwa komponen-komponen yang sudah lulus di widget test tetap bekerja selaras saat dirangkai—terbukti dari terungkapnya bug *infinite width* akibat konflik `AppTheme` dengan layout `TasksPage`.
+**Jawaban:**  
+**Pengujian widget** (`tasks_page_test.dart`) memverifikasi satu halaman (`TasksPage`) secara terisolasi, sangat cepat, dan mudah menyuntikkan berbagai skenario ekstrem (seperti loading tertunda, daftar kosong, error + retry, dan validasi) melalui override `FakeTaskRepository`. Sementara itu, **pengujian integrasi** (`integration_test/app_test.dart`) menjalankan `app.main()` secara utuh termasuk `GoRouter`, alur login, `MainShell`, `InMemoryTaskRepository`, dan tema aplikasi nyata (`AppTheme.light()`). Pengujian integrasi membuktikan bahwa komponen-komponen yang sudah lulus di widget test tetap bekerja selaras saat dirangkai—terbukti dari terungkapnya bug *infinite width* akibat konflik `AppTheme` dengan layout `TasksPage`.
 
 ---
-
-## 9. Cara Menjalankan Pengujian
-
-```bash
-cd 12-week-12-testing-quality-assurance
-flutter pub get
-flutter analyze
-flutter test --coverage
-flutter test integration_test/app_test.dart -d flutter-tester
-# Atau bila perangkat/emulator Android terhubung:
-# flutter test integration_test/app_test.dart -d <device_id>
-```
