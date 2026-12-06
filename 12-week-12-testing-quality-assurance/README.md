@@ -72,8 +72,99 @@ Sesuai bagian **5. Pengujian widget** dan **7.4 Uji UI**:
   2. Tampilan *empty state* saat daftar tugas masih kosong;
   3. Penolakan masukan tidak valid (judul kosong dan judul < 3 karakter) beserta pesan validasinya;
   4. Penambahan tugas baru (`enterText` + `tap` + `pumpAndSettle`) hingga item muncul di daftar;
-  5. Tampilan *error state* saat repository melempar exception serta pemulihan melalui tombol `Coba lagi`.
+  5. Tampilan *error state* saat repository melempar exception serta pemulihan melalui tombol `Coba lagi`;
+  6. Penandaan status selesai (*checkbox toggle*) dan penerapan `AppTheme.light()` untuk mencegah regresi layout.
 
 ---
 
-*(Tahap praktikum pengujian integrasi, regresi, dan evaluasi cakupan kode akan dilanjutkan pada commit final.)*
+## 6. Praktikum 4: Pengujian Integrasi, Regresi, dan Cakupan Kode
+
+### A. Pengujian Integrasi (`integration_test/app_test.dart`)
+Sesuai bagian **6. Pengujian integrasi dan regresi** dan **7.5 Uji alur utama**:
+- Menambahkan `integration_test: sdk: flutter` pada `dev_dependencies` di [pubspec.yaml](pubspec.yaml).
+- Membuat skenario end-to-end di [integration_test/app_test.dart](integration_test/app_test.dart) menggunakan `IntegrationTestWidgetsFlutterBinding.ensureInitialized()`:
+  1. Menjalankan `app.main()` beserta routing autentikasi `GoRouter` dan tema nyata `AppTheme.light()`;
+  2. Login menggunakan akun demo (`test@campus.ac.id` / `123456`) bila diarahkan ke `LoginPage`;
+  3. Berpindah ke tab **Tugas** melalui tombol navigasi `Key('nav-tasks')` pada `MainShell`;
+  4. Menguji penolakan input kosong pada `TasksPage`;
+  5. Mengetikkan judul `"Baca materi"` ke `Key('task-title-field')`, menekan `Key('save-task-button')`, dan memverifikasi tugas tampil pada daftar.
+
+#### Perintah & Kendala Perangkat
+- **Perintah target perangkat Android/Desktop:**
+  ```bash
+  flutter test integration_test/app_test.dart -d <device_id>
+  ```
+- **Kendala pada lingkungan lokal:** Tidak ada perangkat Android fisik/emulator yang tersambung (`No emulators available`), dan target `-d windows` gagal membangun binary native karena toolchain Visual Studio C++ belum terpasang (`Unable to find suitable Visual Studio toolchain`).
+- **Eksekusi terverifikasi dengan `flutter-tester`:**
+  ```text
+  $ flutter test integration_test/app_test.dart -d flutter-tester
+  00:36 +1: All tests passed!
+  ```
+
+### B. Pencegahan Regresi (*Regression Fix*)
+Saat pengujian integrasi pertama kali dijalankan dengan `CampusNotifyApp` nyata, ditemukan **bug layout** yang sempat lolos di widget test awal (ketika belum memakai `AppTheme.light()`):
+- **Temuan Bug:** `BoxConstraints forces an infinite width` pada `FilledButton` (`Key('save-task-button')`) di dalam `Row` pada `TasksPage`, karena `AppTheme.light()` menerapkan `minimumSize: const Size.fromHeight(52)` (`width = double.infinity`).
+- **Perbaikan & Pencegahan Regresi:** Mengatur `minimumSize: const Size(96, 54)` pada tombol simpan di [lib/features/tasks/presentation/tasks_page.dart](lib/features/tasks/presentation/tasks_page.dart) serta memperbarui `_buildTestableTasksPage` di [test/tasks_page_test.dart](test/tasks_page_test.dart) agar memakai `theme: AppTheme.light()`.
+
+---
+
+## 7. Hasil Analisis, `flutter test`, Cakupan Kode, & Temuan Terbuka
+
+### A. Hasil Analisis Statis (`flutter analyze`)
+```text
+$ flutter analyze
+Analyzing 12-week-12-testing-quality-assurance...
+No issues found!
+```
+
+### B. Hasil Pengujian Unit & Widget (`flutter test --coverage`)
+Seluruh **32 pengujian** (unit test + widget test fitur tugas, AI service, chat screen, notes usecase, dan performa HomePage) lulus 100%:
+```text
+$ flutter test --coverage
+01:09 +32: All tests passed!
+```
+
+### C. Evaluasi Cakupan Kode (*Code Coverage* dari `coverage/lcov.info`)
+| Berkas Modul Tugas (`lib/features/tasks/`) | Baris Teruji | Persentase |
+| :--- | :---: | :---: |
+| `domain/task_validator.dart` | 9 / 9 | **100.0%** |
+| `data/task_service.dart` | 10 / 10 | **100.0%** |
+| `presentation/tasks_provider.dart` | 20 / 21 | **95.2%** |
+| `presentation/tasks_page.dart` | 74 / 80 | **92.5%** |
+| `domain/task_item.dart` | 6 / 16 | **37.5%** |
+| `data/in_memory_task_repository.dart` | 0 / 21 | **0.0%** *(diuji via `integration_test`)* |
+| **Total Keseluruhan Project (`campus_notify`)** | **546 / 1060** | **51.5%** |
+
+### D. Temuan yang Belum Terselesaikan (*Open Findings*)
+1. **Eksekusi `integration_test` pada Perangkat/Emulator Nyata:** Belum dijalankan langsung pada emulator/HP Android maupun desktop native Windows karena perangkat/emulator tidak tersedia dan toolchain Visual Studio C++ belum terpasang.
+2. **Cakupan Halaman Sekunder Project Lama:** Total cakupan keseluruhan masih `51.5%` karena beberapa berkas dari modul minggu sebelumnya (`login_page.dart`, `profile_page.dart`, `debug_fcm_page.dart`, dan `in_memory_task_repository.dart`) belum memiliki suite unit/widget test tersendiri.
+
+---
+
+## 8. Refleksi Pembelajaran
+
+### 1. Bug apa yang paling mungkin terlewat tanpa pengujian yang Anda tulis?
+> **Jawaban:**  
+> Pertama, **bug layout constraint `BoxConstraints forces an infinite width`** pada `FilledButton` di dalam `Row` saat aplikasi menggunakan tema global `AppTheme.light()`. Bug ini tidak muncul jika hanya dilihat sepintas tanpa tema atau saat halaman lain dibuka. Kedua, **bug penerusan kegagalan asinkron dan input kasus tepi**, seperti `createTask` yang menerima judul hanya spasi (`"   "`) atau kurang dari 3 karakter, serta risiko error jaringan pada repository berubah diam-diam menjadi daftar kosong (`[]`) yang mengecoh pengguna.
+
+### 2. Bagian mana yang perlu fake, dan bagaimana fake itu membuat pengujian lebih konsisten?
+> **Jawaban:**  
+> Bagian yang perlu diganti dengan *fake* adalah **lapisan sumber data / repository (`TaskRepository` digantikan dengan `FakeTaskRepository`)** serta klien jaringan eksternal (`http.Client` / Firebase pada pengujian terdahulu). Dengan `FakeTaskRepository`, pengujian tidak bergantung pada koneksi internet, kondisi server, atau data bersama yang berubah-ubah, serta memungkinkan kita mensimulasikan skenario sukses, data kosong, loading tertunda (`Completer`), hingga kegagalan (`Exception`) secara deterministik dan cepat.
+
+### 3. Apa perbedaan nilai yang diberikan pengujian widget dan pengujian integrasi pada fitur Anda?
+> **Jawaban:**  
+> **Pengujian widget** (`tasks_page_test.dart`) memverifikasi satu halaman (`TasksPage`) secara terisolasi, sangat cepat, dan mudah menyuntikkan berbagai skenario ekstrem (seperti loading tertunda, daftar kosong, error + retry, dan validasi) melalui override `FakeTaskRepository`. Sementara itu, **pengujian integrasi** (`integration_test/app_test.dart`) menjalankan `app.main()` secara utuh termasuk `GoRouter`, alur login, `MainShell`, `InMemoryTaskRepository`, dan tema aplikasi nyata (`AppTheme.light()`). Pengujian integrasi membuktikan bahwa komponen-komponen yang sudah lulus di widget test tetap bekerja selaras saat dirangkai—terbukti dari terungkapnya bug *infinite width* akibat konflik `AppTheme` dengan layout `TasksPage`.
+
+---
+
+## 9. Cara Menjalankan Pengujian
+
+```bash
+cd 12-week-12-testing-quality-assurance
+flutter pub get
+flutter analyze
+flutter test --coverage
+flutter test integration_test/app_test.dart -d flutter-tester
+# Atau bila perangkat/emulator Android terhubung:
+# flutter test integration_test/app_test.dart -d <device_id>
+```

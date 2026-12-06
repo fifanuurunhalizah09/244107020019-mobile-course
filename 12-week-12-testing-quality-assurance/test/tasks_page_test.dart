@@ -4,6 +4,7 @@ import 'package:campus_notify/features/tasks/domain/task_item.dart';
 import 'package:campus_notify/features/tasks/domain/task_repository.dart';
 import 'package:campus_notify/features/tasks/presentation/tasks_page.dart';
 import 'package:campus_notify/features/tasks/presentation/tasks_provider.dart';
+import 'package:campus_notify/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,8 +55,9 @@ Widget _buildTestableTasksPage(TaskRepository repository) {
     overrides: [
       taskRepositoryProvider.overrideWithValue(repository),
     ],
-    child: const MaterialApp(
-      home: TasksPage(),
+    child: MaterialApp(
+      theme: AppTheme.light(),
+      home: const TasksPage(),
     ),
   );
 }
@@ -170,6 +172,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Tugas pulih'), findsOneWidget);
+    });
+
+    testWidgets('menandai tugas sebagai selesai saat CheckboxListTile ditekan',
+        (tester) async {
+      final repo = _WidgetFakeTaskRepository(
+        initialTasks: [
+          TaskItem(
+            id: '1',
+            title: 'Uji widget checkbox',
+            createdAt: DateTime(2026, 12, 3),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(_buildTestableTasksPage(repo));
+      await tester.pumpAndSettle();
+
+      final checkboxBefore =
+          tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+      expect(checkboxBefore.value, isFalse);
+
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pumpAndSettle();
+
+      final checkboxAfter =
+          tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+      expect(checkboxAfter.value, isTrue);
     });
   });
 }

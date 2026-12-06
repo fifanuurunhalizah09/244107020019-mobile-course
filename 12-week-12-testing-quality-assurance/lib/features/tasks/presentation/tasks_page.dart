@@ -99,6 +99,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                   height: 54,
                   child: FilledButton(
                     key: const Key('save-task-button'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(96, 54),
+                    ),
                     onPressed: _isSaving ? null : _handleSave,
                     child: const Text('Simpan'),
                   ),
