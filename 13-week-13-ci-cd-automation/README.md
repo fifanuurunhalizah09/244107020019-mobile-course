@@ -2,10 +2,7 @@
 
 **Nama:** Fifa Nuurun Halizah  
 **NIM:** 244107020019  
-**Mata Kuliah:** Pemrograman Mobile  
-**Program Studi / Jurusan:** D-IV Teknik Informatika / Teknologi Informasi  
-**Institusi:** Politeknik Negeri Malang  
-
+**Kelas:** TI-3E 
 ---
 
 ## 1. Ringkasan & Tujuan Pembelajaran
@@ -107,38 +104,23 @@ Seluruh perintah pipeline telah diverifikasi secara lokal pada folder `13-week-1
 ## 7. Refleksi Pembelajaran
 
 ### 1. Masalah apa yang ditemukan otomatis sebelum perubahan di-merge?
-> **Jawaban:**  
-> Pemeriksaan CI (`dart format --output=none --set-exit-if-changed .`) langsung mendeteksi **14 dari 46 file Dart** yang belum konsisten formatnya sebelum perubahan di-*merge*. Selain itu, langkah `flutter analyze --fatal-infos` dan `flutter test --coverage` otomatis mendeteksi potensi peringatan lint, regresi logika validasi, serta kegagalan layout sebelum kode masuk ke branch `main`.
+**Jawaban:**  
+Pemeriksaan CI (`dart format --output=none --set-exit-if-changed .`) langsung mendeteksi **14 dari 46 file Dart** yang belum konsisten formatnya sebelum perubahan di-*merge*. Selain itu, langkah `flutter analyze --fatal-infos` dan `flutter test --coverage` otomatis mendeteksi potensi peringatan lint, regresi logika validasi, serta kegagalan layout sebelum kode masuk ke branch `main`.
 
 ### 2. Informasi apa yang Anda butuhkan untuk menyelidiki build yang gagal?
-> **Jawaban:**  
-> Untuk menyelidiki build yang gagal di CI, dibutuhkan:
-> 1. **Nama *step* yang gagal dan *exit code*** pada log GitHub Actions (apakah gagal di `format`, `analyze`, `test`, atau `build apk`/`appbundle`);
-> 2. **Pesan error dan *stack trace* lengkap** dari log step tersebut (termasuk nama file, baris, dan kasus test yang gagal);
-> 3. **Hash *commit* / branch pemicu serta versi toolchain** (`channel: stable` Flutter, Gradle/AGP, dan dependensi `pubspec.lock`) agar kegagalan bisa direproduksi secara lokal.
+**Jawaban:**  
+Untuk menyelidiki build yang gagal di CI, dibutuhkan:
+1. **Nama *step* yang gagal dan *exit code*** pada log GitHub Actions (apakah gagal di `format`, `analyze`, `test`, atau `build apk`/`appbundle`);
+2. **Pesan error dan *stack trace* lengkap** dari log step tersebut (termasuk nama file, baris, dan kasus test yang gagal);
+3. **Hash *commit* / branch pemicu serta versi toolchain** (`channel: stable` Flutter, Gradle/AGP, dan dependensi `pubspec.lock`) agar kegagalan bisa direproduksi secara lokal.
 
 ### 3. Bagian mana yang masih perlu persetujuan atau pemeriksaan manual sebelum rilis?
-> **Jawaban:**  
-> Meskipun *pipeline* CI lulus hijau dan artefak APK/AAB berhasil dibangun, beberapa hal tetap membutuhkan peninjauan dan persetujuan manual sebelum rilis ke pengguna:
-> 1. **Konfigurasi *release signing* & perlindungan *keystore* produksi** (memastikan tidak memakai *debug signing*);
-> 2. **Audit izin aplikasi (`AndroidManifest.xml`), *privacy policy*, dan *secret*** agar tidak ada kredensial terbawa ke biner;
-> 3. **Pengujian manual pada perangkat fisik nyata** (termasuk alur notifikasi FCM, kamera/jaringan nyata, dan tampilan UI lintas ukuran layar) serta persetujuan rilis di Google Play Console.
+**Jawaban:**  
+Meskipun *pipeline* CI lulus hijau dan artefak APK/AAB berhasil dibangun, beberapa hal tetap membutuhkan peninjauan dan persetujuan manual sebelum rilis ke pengguna:
+1. **Konfigurasi *release signing* & perlindungan *keystore* produksi** (memastikan tidak memakai *debug signing*);
+2. **Audit izin aplikasi (`AndroidManifest.xml`), *privacy policy*, dan *secret*** agar tidak ada kredensial terbawa ke biner;
+3. **Pengujian manual pada perangkat fisik nyata** (termasuk alur notifikasi FCM, kamera/jaringan nyata, dan tampilan UI lintas ukuran layar) serta persetujuan rilis di Google Play Console.
 
 ---
 
-## 8. Cara Menjalankan Pemeriksaan Lokal & Push ke GitHub
 
-```bash
-cd 13-week-13-ci-cd-automation
-flutter pub get
-dart format --output=none --set-exit-if-changed .
-flutter analyze --fatal-infos
-flutter test --coverage
-flutter build apk --release
-flutter build appbundle --release
-```
-
-Untuk memicu GitHub Actions pada repository:
-```bash
-git push origin main
-```
