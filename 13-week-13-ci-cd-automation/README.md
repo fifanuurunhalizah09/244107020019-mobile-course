@@ -67,4 +67,78 @@ Sesuai bagian **4. Membangun dan menyimpan APK/AAB**:
 
 ---
 
-*(Tahap pengaturan semantic versioning, secrets, evaluasi pipeline, dan refleksi akan dilanjutkan pada commit berikutnya.)*
+## 5. Praktikum 3: Versi, Secrets, dan Keamanan
+
+### A. Semantic Versioning & Rencana Versi Berikutnya
+- Versi pada [pubspec.yaml](pubspec.yaml) dinaikkan dari `1.0.0+1` menjadi **`1.1.0+2`** (`versionName = 1.1.0`, `buildNumber = 2`), mengikuti konvensi *Semantic Versioning* (`MAJOR.MINOR.PATCH+BUILD_NUMBER`).
+- **Rencana Versi Berikutnya:** **`1.2.0+3`** (penambahan fitur kompatibel berikutnya + kenaikan *build number* untuk unggahan baru) dengan penandaan Git tag `v1.1.0` / `v1.2.0` hanya pada commit yang lulus seluruh pemeriksaan CI.
+
+### B. Rahasia, `--dart-define`, dan Risiko Keamanan yang Masih Perlu Ditangani
+- Konfigurasi publik non-rahasia (`APP_ENV`, `API_BASE_URL`) dipisahkan ke [lib/config/app_config.dart](lib/config/app_config.dart) menggunakan `String.fromEnvironment` dan diuji pada [test/app_config_test.dart](test/app_config_test.dart).
+- **Batasan Keamanan:** Nilai `--dart-define` dikompilasi ke dalam biner klien dan dapat diekstrak kembali, sehingga **bukan tempat menyimpan secret**. Token privat, kredensial, dan *keystore* produksi wajib disimpan di **GitHub Actions Secrets** serta tidak pernah dicetak ke log.
+- **Risiko Keamanan yang Masih Perlu Ditangani:**
+  1. `android/app/build.gradle.kts` pada `buildTypes.release` masih menggunakan `signingConfigs.getByName("debug")`; sebelum rilis publik/Play Store, signing harus diganti ke *release keystore* yang disuntikkan melalui GitHub Secrets khusus workflow rilis (bukan workflow *pull request*).
+  2. File `android/app/google-services.json` proyek praktikum tidak boleh diganti dengan kredensial produksi tanpa perlindungan akses dan *API key restriction*.
+
+---
+
+## 6. Hasil Pemeriksaan Pipeline & Bukti Commit
+
+### A. Pemeriksaan yang Dijalankan (Selaras dengan `.github/workflows/flutter-ci.yml`)
+Seluruh perintah pipeline telah diverifikasi secara lokal pada folder `13-week-13-ci-cd-automation`:
+1. `flutter pub get` $\rightarrow$ **Berhasil (Exit code 0)**
+2. `dart format --output=none --set-exit-if-changed .` $\rightarrow$ **`Formatted 48 files (0 changed)` (Exit code 0)**
+3. `flutter analyze --fatal-infos` $\rightarrow$ **`No issues found!`**
+4. `flutter test --coverage` $\rightarrow$ **`33/33 All tests passed!`** (Total cakupan: `546/1064` baris atau `51.3%`)
+5. `flutter build apk --release` $\rightarrow$ **`√ Built build\app\outputs\flutter-apk\app-release.apk (52.7MB)`**
+6. `flutter build appbundle --release` $\rightarrow$ **`√ Built build\app\outputs\bundle\release\app-release.aab (51.7MB)`**
+
+### B. Riwayat Commit Bertahap & Eksekusi GitHub Actions
+- Pekerjaan disusun bertahap melalui commit lokal berbahasa Indonesia:
+  - `chore(week-13): inisialisasi proyek dasar untuk praktikum otomatisasi CI/CD` (`d01a935`)
+  - `ci(week-13): tambah workflow GitHub Actions untuk format, analisis, dan test` (`4e02169`)
+  - `style(week-13): rapikan format 14 file Dart agar lolos pemeriksaan CI` (`695ac68`)
+  - `ci(week-13): tambah langkah build APK, AAB, dan unggah artefak pada workflow` (`c11aeac`)
+  - `feat(week-13): terapkan semantic versioning dan konfigurasi publik aman` (`c321703`)
+- Setelah dijalankan `git push origin main` (atau dibuat *pull request* ke `main`), workflow **Flutter CI** pada tab **Actions** GitHub otomatis menjalankan langkah-langkah di atas dan mengunggah artefak `android-builds` (berisi APK & AAB dengan retensi 7 hari).
+
+---
+
+## 7. Refleksi Pembelajaran
+
+### 1. Masalah apa yang ditemukan otomatis sebelum perubahan di-merge?
+> **Jawaban:**  
+> Pemeriksaan CI (`dart format --output=none --set-exit-if-changed .`) langsung mendeteksi **14 dari 46 file Dart** yang belum konsisten formatnya sebelum perubahan di-*merge*. Selain itu, langkah `flutter analyze --fatal-infos` dan `flutter test --coverage` otomatis mendeteksi potensi peringatan lint, regresi logika validasi, serta kegagalan layout sebelum kode masuk ke branch `main`.
+
+### 2. Informasi apa yang Anda butuhkan untuk menyelidiki build yang gagal?
+> **Jawaban:**  
+> Untuk menyelidiki build yang gagal di CI, dibutuhkan:
+> 1. **Nama *step* yang gagal dan *exit code*** pada log GitHub Actions (apakah gagal di `format`, `analyze`, `test`, atau `build apk`/`appbundle`);
+> 2. **Pesan error dan *stack trace* lengkap** dari log step tersebut (termasuk nama file, baris, dan kasus test yang gagal);
+> 3. **Hash *commit* / branch pemicu serta versi toolchain** (`channel: stable` Flutter, Gradle/AGP, dan dependensi `pubspec.lock`) agar kegagalan bisa direproduksi secara lokal.
+
+### 3. Bagian mana yang masih perlu persetujuan atau pemeriksaan manual sebelum rilis?
+> **Jawaban:**  
+> Meskipun *pipeline* CI lulus hijau dan artefak APK/AAB berhasil dibangun, beberapa hal tetap membutuhkan peninjauan dan persetujuan manual sebelum rilis ke pengguna:
+> 1. **Konfigurasi *release signing* & perlindungan *keystore* produksi** (memastikan tidak memakai *debug signing*);
+> 2. **Audit izin aplikasi (`AndroidManifest.xml`), *privacy policy*, dan *secret*** agar tidak ada kredensial terbawa ke biner;
+> 3. **Pengujian manual pada perangkat fisik nyata** (termasuk alur notifikasi FCM, kamera/jaringan nyata, dan tampilan UI lintas ukuran layar) serta persetujuan rilis di Google Play Console.
+
+---
+
+## 8. Cara Menjalankan Pemeriksaan Lokal & Push ke GitHub
+
+```bash
+cd 13-week-13-ci-cd-automation
+flutter pub get
+dart format --output=none --set-exit-if-changed .
+flutter analyze --fatal-infos
+flutter test --coverage
+flutter build apk --release
+flutter build appbundle --release
+```
+
+Untuk memicu GitHub Actions pada repository:
+```bash
+git push origin main
+```
