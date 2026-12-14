@@ -47,4 +47,29 @@ Sesuai bagian **3. Menyiapkan kandidat rilis**:
 
 ---
 
-*(Tahap konfigurasi Firebase Crashlytics & Analytics, penyusunan `docs/release-report.md`, dan refleksi akan dilanjutkan pada commit berikutnya.)*
+## 4. Praktikum 2: Distribusi Pengujian Internal & Alternatif Privat
+
+Sesuai bagian **4. Mendistribusikan melalui pengujian internal**:
+- **Jalur Utama (Google Play Console — Internal Testing):** Unggah `app-release.aab` ke track *Internal testing*, daftarkan email/grup *tester*, isi catatan rilis, dan bagikan tautan *opt-in* hanya kepada *tester*.
+- **Jalur Alternatif (Firebase App Distribution):** Apabila akun Google Play Console berbayar belum tersedia, gunakan **Firebase App Distribution** untuk mendistribusikan build uji secara privat kepada *tester* terdaftar.
+- **Keterbatasan pada Sesi Ini:** Akses Google Play Console, Firebase App Distribution CLI, dan perangkat Android fisik belum tersambung pada mesin praktikum ini, sehingga unggah ke track internal dan uji dashboard Firebase langsung belum dijalankan (dijelaskan rinci pada [docs/release-report.md](docs/release-report.md)).
+
+---
+
+## 5. Praktikum 3: Firebase Crashlytics, Analytics, & Sanitasi Telemetry
+
+Sesuai bagian **5. Mengumpulkan crash dan event Analytics**:
+- Menambahkan paket `firebase_crashlytics: ^4.3.10` dan `firebase_analytics: ^11.6.0` ke [pubspec.yaml](pubspec.yaml).
+- Membuat layanan terisolasi [lib/monitoring/telemetry_service.dart](lib/monitoring/telemetry_service.dart) (`TelemetryService` dan kontrak `TelemetrySink`):
+  - **Penangkapan Crash Fatal (`configureCrashHandlers`):** Dipanggil di [lib/main.dart](lib/main.dart) setelah `Firebase.initializeApp()` berhasil untuk menghubungkan `FlutterError.onError` (`recordFlutterFatalError`) dan `PlatformDispatcher.instance.onError` (`recordError(..., fatal: true)`).
+  - **Event Analytics Non-Sensitif (`logBetaFeedbackSent`):** Mencatat event `beta_feedback_sent` dengan parameter `{'screen_name': 'home' | 'profile'}` (tersedia tombol **"Kirim Telemetry Beta"** di [lib/pages/profile_page.dart](lib/pages/profile_page.dart)).
+  - **Sanitasi PII & Rahasia Otomatis:** `sanitizeAnalyticsParameters()` dan `sanitizeLogContext()` secara otomatis membuang key sensitif (`email`, `token`, `password`, `nik`, `phone`, `user_id`) serta menyamarkan pola email, NIK, nomor HP, Bearer token, dan API key sebelum dicatat.
+- **Verifikasi Lokal:**
+  - `dart format --output=none --set-exit-if-changed .` $\rightarrow$ **`Formatted 50 files (0 changed)`**
+  - `flutter analyze --fatal-infos` $\rightarrow$ **`No issues found!`**
+  - `flutter test` $\rightarrow$ **`38/38 All tests passed!`** (termasuk 5 unit test di [test/telemetry_service_test.dart](test/telemetry_service_test.dart))
+  - `flutter build appbundle --release` $\rightarrow$ **`√ Built build\app\outputs\bundle\release\app-release.aab (53.0MB)`**
+
+---
+
+*(Penyusunan laporan rilis `docs/release-report.md`, catatan analisis log AI, serta jawaban refleksi akan diselesaikan pada commit final.)*

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../monitoring/telemetry_service.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
 
@@ -84,6 +85,30 @@ class ProfilePage extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/debug-fcm'),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.analytics_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: const Text('Kirim Telemetry Beta'),
+                  subtitle: const Text(
+                    'Catat event beta_feedback_sent (non-PII)',
+                  ),
+                  trailing: const Icon(Icons.send_outlined),
+                  onTap: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    await TelemetryService().logBetaFeedbackSent(
+                      screenName: 'profile',
+                    );
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Event beta_feedback_sent dicatat.'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -131,7 +156,7 @@ class ProfilePage extends ConsumerWidget {
           const SizedBox(height: 16),
           Center(
             child: Text(
-              'Campus Notify v1.0.0',
+              'Campus Notify v1.2.0+3',
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
             ),
           ),

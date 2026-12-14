@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'features/chat_screen.dart';
 import 'features/tasks/presentation/tasks_page.dart';
 import 'messaging/push_service.dart';
+import 'monitoring/telemetry_service.dart';
 import 'pages/announcement_page.dart';
 import 'pages/debug_fcm_page.dart';
 import 'pages/home_page.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
   // Inisialisasi Firebase secara aman dengan graceful fallback
   try {
     await Firebase.initializeApp();
+    TelemetryService.configureCrashHandlers();
     registerBackgroundHandler();
     await initLocalNotifications();
     await requestNotificationPermission();
