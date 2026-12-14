@@ -72,4 +72,44 @@ Sesuai bagian **5. Mengumpulkan crash dan event Analytics**:
 
 ---
 
-*(Penyusunan laporan rilis `docs/release-report.md`, catatan analisis log AI, serta jawaban refleksi akan diselesaikan pada commit final.)*
+## 6. Laporan Rilis & Keputusan (`docs/release-report.md`)
+
+Seluruh bukti kandidat rilis (`1.2.0+3`, commit `5928669`), status distribusi beserta keterbatasan akses layanan, dokumentasi event Analytics & Crashlytics, catatan sanitasi log untuk analisis AI, serta keputusan tindak lanjut (*tahan rilis publik hingga release keystore terpasang*) didokumentasikan lengkap pada:
+📄 **[docs/release-report.md](docs/release-report.md)**
+
+---
+
+## 7. Refleksi Pembelajaran
+
+### 1. Bukti apa yang diperlukan sebelum memperluas distribusi beta?
+> **Jawaban:**  
+> Sebelum memperluas distribusi beta ke kelompok pengguna yang lebih besar, diperlukan bukti:
+> 1. **Lulus seluruh pemeriksaan prarilis otomatis** (`dart format`, `flutter analyze --fatal-infos`, dan `flutter test` 100% hijau);
+> 2. **Terverifikasinya instalasi dan alur utama pada perangkat Android uji** untuk build `app-release.aab` dengan nomor versi dan *commit* yang tercatat;
+> 3. **Sinyal monitoring bersih** pada dashboard Crashlytics (tidak ada *crash fatal* baru pada alur utama, tingkat *crash-free sessions* tinggi) serta catatan *tester* yang menunjukkan fitur inti berjalan sesuai harapan.
+
+### 2. Bagaimana Anda memutuskan untuk menahan atau melanjutkan rilis?
+> **Jawaban:**  
+> Keputusan menahan (*hold/rollback*) atau melanjutkan rilis didasarkan pada **dampak terhadap alur utama dan risiko bagi pengguna**, bukan sekadar angka agregat:
+> - **Tahan / Rollback:** jika ditemukan *crash fatal* pada alur penting (login, daftar tugas, atau pengumuman), kebocoran data sensitif pada log, kegagalan *signing*, atau bug yang menghambat pengguna menyelesaikan tugasnya; catat alasan, bukti *stack trace*, penanggung jawab, dan versi perbaikan (`buildNumber` baru).
+> - **Lanjutkan:** jika seluruh alur utama terverifikasi stabil pada perangkat uji, tidak ada isu kritis pada Crashlytics, dan temuan minor yang tersisa sudah didokumentasikan risikonya.
+
+### 3. Data apa yang tidak perlu dikirim ke layanan monitoring?
+> **Jawaban:**  
+> Data yang **tidak boleh / tidak perlu dikirim** ke layanan monitoring (Firebase Crashlytics, Firebase Analytics, maupun AI) meliputi:
+> - **Data pribadi (*PII*):** nama lengkap, email, NIM/NIK, nomor telepon, alamat rumah, atau pengenal pribadi lain;
+> - **Kredensial & rahasia:** kata sandi, token autentikasi (`Bearer`/JWT), token FCM mentah, *API key*, dan isi *keystore*;
+> - **Isi formulir sensitif:** teks mentah yang diketik pengguna pada form privat/chat. Cukup kirim nama aksi dan konteks non-sensitif seperti `beta_feedback_sent` dengan parameter `{'screen_name': 'profile'}`.
+
+---
+
+## 8. Cara Menjalankan Pemeriksaan & Build Kandidat Rilis
+
+```bash
+cd 14-week-14-deployment-monitoring
+flutter pub get
+dart format --output=none --set-exit-if-changed .
+flutter analyze --fatal-infos
+flutter test
+flutter build appbundle --release
+```
