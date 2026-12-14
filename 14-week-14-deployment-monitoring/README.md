@@ -2,10 +2,7 @@
 
 **Nama:** Fifa Nuurun Halizah  
 **NIM:** 244107020019  
-**Mata Kuliah:** Pemrograman Mobile  
-**Program Studi / Jurusan:** D-IV Teknik Informatika / Teknologi Informasi  
-**Institusi:** Politeknik Negeri Malang  
-
+**Kelas:** TI-3E  
 ---
 
 ## 1. Ringkasan & Tujuan Pembelajaran
@@ -36,4 +33,18 @@ Pada praktikum Minggu 14 ini, mahasiswa melanjutkan *pipeline* CI/CD dari Minggu
 
 ---
 
-*(Tahap praktikum penyiapan kandidat rilis, konfigurasi Crashlytics/Analytics, penyusunan `docs/release-report.md`, dan refleksi akan ditambahkan bertahap pada commit berikutnya.)*
+## 3. Praktikum 1: Menyiapkan Kandidat Rilis & Build AAB
+
+Sesuai bagian **3. Menyiapkan kandidat rilis**:
+- Versi pada [pubspec.yaml](pubspec.yaml) dinaikkan dari `1.1.0+2` menjadi **`1.2.0+3`** (`versionName = 1.2.0`, `buildNumber = 3`) sebagai kandidat rilis beta.
+- Seluruh pemeriksaan prarilis berhasil dijalankan pada kandidat `1.2.0+3`:
+  - `flutter pub get` $\rightarrow$ **Berhasil (Exit code 0)**
+  - `dart format --output=none --set-exit-if-changed .` $\rightarrow$ **`Formatted 48 files (0 changed)`**
+  - `flutter analyze --fatal-infos` $\rightarrow$ **`No issues found!`**
+  - `flutter test` $\rightarrow$ **`33/33 All tests passed!`**
+  - `flutter build appbundle --release` $\rightarrow$ **`√ Built build\app\outputs\bundle\release\app-release.aab (51.7MB)`**
+- **Catatan Signing:** Saat ini `buildTypes.release` pada [android/app/build.gradle.kts](android/app/build.gradle.kts) masih menggunakan `signingConfigs.getByName("debug")` untuk uji *build* lokal/internal, sehingga belum siap diunggah ke produksi Google Play sebelum diganti dengan *release keystore* resmi.
+
+---
+
+*(Tahap konfigurasi Firebase Crashlytics & Analytics, penyusunan `docs/release-report.md`, dan refleksi akan dilanjutkan pada commit berikutnya.)*

@@ -1,7 +1,7 @@
 name: campus_notify
 description: Campus notification app - Praktikum Week 14 Deployment & Monitoring
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.13.0         
